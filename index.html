@@ -28,6 +28,8 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.3 "DotGothic16",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media (max-aspect-ratio:1/1){body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}}
 .stage{position:relative;margin:8px;border-radius:24px;background:var(--bezel);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 2px 0 #3b3b42,0 5px 0 #0007}
+#ov{position:absolute;z-index:1;pointer-events:none}
+textarea{width:100%;font:16px/1.3 "DotGothic16",system-ui,sans-serif;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical;user-select:text;-webkit-user-select:text}
 #cv{position:absolute;display:block;z-index:0;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;-webkit-touch-callout:none;box-shadow:0 0 0 3px #0d0d0f,0 0 0 6px #34343b}
 .bar{position:absolute;left:0;right:0;top:0;padding:8px 10px;display:flex;align-items:center;gap:8px;z-index:2;background:var(--bezel)}
 .bar .zl{font-size:13px;min-width:56px;padding:0 4px}
@@ -39,8 +41,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.3 "DotGothic16",
 .tl select{appearance:none;-webkit-appearance:none;padding:2px 12px}
 .fc{color:#e8e3d8;font-size:14px;min-width:52px;text-align:center}
 .strip{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:thin;padding-bottom:2px}
-.strip .fr{flex:none;position:relative;padding:2px;min-width:0;min-height:0;width:72px;height:56px;border-radius:6px}
-.strip .fr canvas{display:block;width:64px;height:48px;image-rendering:pixelated}
+.strip .fr{flex:none;position:relative;padding:2px;min-width:0;min-height:0;height:62px;border-radius:6px}
+.strip .fr canvas{display:block;image-rendering:pixelated}
 .strip .fr b{position:absolute;right:4px;bottom:3px;font:400 11px system-ui;color:#151515;background:#fffc;padding:0 3px;border-radius:3px}
 .strip .fr[aria-pressed=true]{background:#ffe600}
 .stage{touch-action:none}
@@ -50,7 +52,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.3 "DotGothic16",
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:12px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 3px 0 var(--line);display:grid;gap:6px}
 .card.now{outline:3px solid #ffe600}
-.card .open{padding:0;border:0;background:none;width:100%}.card img{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;border:2px solid var(--line);border-radius:6px;background:#fff}
+.card .open{padding:0;border:0;background:none;width:100%}.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;image-rendering:pixelated;border:2px solid var(--line);border-radius:6px;background:#fff}
 .card .meta{font-size:13px;color:var(--muted)}
 .badge{color:#e8e3d8;font-size:14px;pointer-events:none}
 .bar button{background:#34343b;color:#f1efe8;border-color:#0d0d0f;font-size:20px}
@@ -78,7 +80,7 @@ button:disabled{opacity:.35}
 .pat canvas,.sz canvas{display:block;margin:auto;image-rendering:pixelated}
 .layer{display:flex;gap:6px;margin-bottom:6px}.layer:last-child{margin-bottom:0}
 .layer .pick{flex:1;text-align:left;display:flex;align-items:center;gap:8px}
-.layer .pick canvas{width:48px;height:36px;border:2px solid var(--line);border-radius:4px;image-rendering:pixelated;background:#fff}
+.layer .pick canvas{border:2px solid var(--line);border-radius:4px;image-rendering:pixelated;background:#fff}
 .layer .dots{display:flex;gap:3px;margin-left:auto}.layer .dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid #151515}
 .eye{padding:0}.eye[aria-pressed=false]{opacity:.5}.eye svg{display:block;margin:auto}
 input[type=range]{width:100%;height:36px;accent-color:#151515}
@@ -99,6 +101,7 @@ input[type=range]{width:100%;height:36px;accent-color:#151515}
     <span class="row" style="flex-wrap:nowrap"><button id="undo" aria-label="Отменить">↶</button><button id="redo" aria-label="Вернуть">↷</button></span>
   </div>
   <canvas id="cv" width="320" height="240" aria-label="Холст"></canvas>
+  <canvas id="ov" width="320" height="240" aria-hidden="true"></canvas>
   <div class="tl">
     <div class="ctl">
       <button id="prevF" aria-label="Предыдущий кадр">◀</button><span class="fc" id="fcount">1 / 1</span><button id="nextF" aria-label="Следующий кадр">▶</button>
@@ -120,7 +123,8 @@ input[type=range]{width:100%;height:36px;accent-color:#151515}
     </div>
     <div class="row" style="margin-top:6px">
       <button id="myNotes">Мои флипноты</button>
-      <button id="newNote">+ Новый</button>
+      <button id="newNote">+ Новый ▭</button>
+      <button id="newNoteV">+ Новый ▯</button>
     </div>
     <h2 class="sub">Сохранить в Фото</h2>
     <div class="row"><button id="png">Кадр (PNG)</button><button id="gifb">Анимация (GIF)</button></div>
@@ -144,6 +148,19 @@ input[type=range]{width:100%;height:36px;accent-color:#151515}
   <div class="grp" id="gTips"><h2>Наконечник</h2><div class="row tips" id="tips"></div></div>
   <div class="grp" id="gShapes" hidden><h2>Фигура</h2><div class="row tips" id="shapes"></div></div>
   <div class="grp" id="gPats" hidden><h2 id="patTitle">Узор</h2><div class="row" id="pats"></div></div>
+  <div class="grp" id="gText" hidden><h2>Текст: напиши, потом нажми на холст. Тяни, чтобы подвинуть</h2>
+    <textarea id="txt" rows="2" placeholder="there is no choice" aria-label="Текст"></textarea>
+    <h2 class="sub">Размер</h2><div class="row" id="tsz"><button aria-pressed="true">×1</button><button>×2</button><button>×3</button></div>
+  </div>
+  <div class="grp" id="gLasso" hidden><h2>Обведи кусок на текущем слое, потом тяни его</h2>
+    <div class="row"><button id="paste" disabled>Вставить из буфера</button></div>
+  </div>
+  <div class="grp" id="gFloat" hidden><h2>Выделение: тяни пальцем или Pencil</h2>
+    <h2 class="sub">Масштаб</h2><input type="range" id="fk" min="25" max="400" value="100" aria-label="Масштаб">
+    <h2>Поворот</h2><input type="range" id="fa" min="-180" max="180" value="0" aria-label="Поворот">
+    <div class="row"><button id="f90">↻ 90°</button><button id="ffx">⇋ Отразить</button><button id="ffy">⇵ Отразить</button></div>
+    <div class="row" style="margin-top:6px"><button id="fstamp">Штамп</button><button id="fclip">В буфер</button><button id="fdel">Удалить</button><button id="fok" aria-pressed="true">Готово</button></div>
+  </div>
   <div class="grp" id="gSizes"><h2>Толщина</h2><div class="row" id="sizes"></div></div>
 
   <div class="grp"><h2 id="colTitle">Цвета слоя 1: у слоя всего два</h2>
@@ -161,7 +178,7 @@ input[type=range]{width:100%;height:36px;accent-color:#151515}
 </aside>
 
 <div class="gal" id="gal" role="dialog" aria-label="Мои флипноты">
-  <div class="ghead"><h2>Мои флипноты</h2><button id="gNew" aria-pressed="true">+ Новый флипнот</button><button id="gClose">Закрыть</button></div>
+  <div class="ghead"><h2>Мои флипноты</h2><button id="gNew" aria-pressed="true">+ Горизонтальный</button><button id="gNewV" aria-pressed="true">+ Вертикальный</button><button id="gClose">Закрыть</button></div>
   <p class="tip">Всё хранится только на этом iPad. Нажми на картинку, чтобы открыть.</p>
   <div class="glist" id="glist"></div>
 </div>
@@ -173,7 +190,7 @@ input[type=range]{width:100%;height:36px;accent-color:#151515}
 
 <script>
 {
-const W=320,H=240,N=W*H;
+let W=320,H=240;const N=W*H;
 /* palette order as in the 3DS file format: white, black, red, yellow, green, blue */
 const BLUES={deep:'#003cc8',sky:'#06aeff'};
 const PALHEX=['#ffffff','#000000','#ff1717','#ffe600','#008232','#003cc8'];
@@ -186,20 +203,20 @@ const PATS=[['1'],['000','010','000'],['10','00'],['0101','0010','0101','1000'],
 const PATN=['Сплошной','Редкий','Плотный','Решётка','Строки','Полосы','Штриховка','Печенье','Плата'];
 const PF=PATS.map(m=>{const ph=m.length,pw=m[0].length;return(x,y)=>m[y%ph][x%pw]==='1'});
 
-const TOOLS=[['pencil','Карандаш'],['brush','Кисть'],['eraser','Ластик'],['fill','Заливка'],['shape','Фигуры']];
+const TOOLS=[['pencil','Карандаш'],['brush','Кисть'],['eraser','Ластик'],['fill','Заливка'],['shape','Фигуры'],['text','Текст'],['lasso','Лассо'],['edit','Правка']];
 const TIPS=[['needle','Игла'],['circle','Круг'],['square','Квадрат'],['circleP','Круг, нажим'],['squareP','Квадрат, нажим'],['speed','Скоростная'],['paint','Кисточка'],['slime','Слизь'],['rails','Рельсы'],['candy','Конфета'],['speck','Крапинки'],['sand','Песок'],['kanji','Кандзи'],['sticks','Палочки'],['air','Аэрограф'],['spray','Баллончик']];
 const FIXED=new Set(['needle','rails','candy','speck','sand','kanji','sticks','air','spray']);
 const SHAPES=[['line','Линия'],['rect','Прямоугольник'],['square','Квадрат'],['ellipse','Эллипс'],['circle','Круг']];
 const SIZES={pencil:[1,2,3,4,6,8],brush:[3,5,7,10,14,20],eraser:[2,4,6,8,12,16],shape:[1,2,3,4,6,8]};
 
-const S={tool:'pencil',tip:'circle',shape:'line',sz:{pencil:0,brush:2,eraser:2,shape:0},pat:6,fpat:0,slot:1,layer:0,paper:0,vis:[true,true,true],blue:'deep',onion:false};
+const S={tool:'pencil',tip:'circle',shape:'line',sz:{pencil:0,brush:2,eraser:2,shape:0},pat:6,fpat:0,slot:1,layer:0,paper:0,vis:[true,true,true],blue:'deep',onion:false,text:'',tsize:1,float:null,clip:null};
 let layers=[new Uint8Array(N),new Uint8Array(N),new Uint8Array(N)];
 let LC=[[1,2],[1,5],[1,4]];
 const undoS=[],redoS=[];
 
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
-const img=ctx.createImageData(W,H);
+let img=ctx.createImageData(W,H);
 
 /* ---------- stamping ---------- */
 const offCache={};
@@ -272,7 +289,7 @@ const SPEEDS=[0.2,0.5,1,2,4,6,8,12,20,24,30];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const newFrame=from=>({L:[0,1,2].map(()=>new Uint8Array(N)),LC:from?from.LC.map(a=>a.slice()):[[1,2],[1,5],[1,4]],paper:from?from.paper:0});
 const cloneFrame=f=>({L:f.L.map(a=>a.slice()),LC:f.LC.map(a=>a.slice()),paper:f.paper});
-const newNote=()=>({id:uid(),created:Date.now(),updated:Date.now(),speed:6,frames:[newFrame()]});
+const newNote=(o)=>({id:uid(),created:Date.now(),updated:Date.now(),speed:6,orient:o||'h',frames:[newFrame()]});
 let note=newNote(),fi=0;
 const cur=()=>note.frames[fi];
 function bind(){const f=cur();layers=f.L;LC=f.LC;S.paper=f.paper;T=layers[S.layer]}
@@ -297,9 +314,9 @@ function applyU(e){
   if(e.t==='f'){const f=e.f,inv={t:'f',f,L:f.L,LC:f.LC,paper:f.paper};f.L=e.L;f.LC=e.LC;f.paper=e.paper;const i=note.frames.indexOf(f);if(i>=0)fi=i;bind();return inv}
   const inv=snapN();note.frames=e.frames;fi=Math.min(e.fi,note.frames.length-1);bind();buildStrip();return inv}
 function pushUndo(e){undoS.push(e||snapF());if(undoS.length>60)undoS.shift();redoS.length=0;syncUR()}
-function dropTop(){if(undoS.length)applyU(undoS.pop());syncAll();syncUR()}
-function undo(){if(!undoS.length)return;redoS.push(applyU(undoS.pop()));syncAll();changed()}
-function redo(){if(!redoS.length)return;undoS.push(applyU(redoS.pop()));syncAll();changed()}
+function dropTop(){S.float=null;drawOv();if(undoS.length)applyU(undoS.pop());syncAll();syncUR()}
+function undo(){if(!undoS.length)return;S.float=null;drawOv();redoS.push(applyU(undoS.pop()));syncAll();changed()}
+function redo(){if(!redoS.length)return;S.float=null;drawOv();undoS.push(applyU(redoS.pop()));syncAll();changed()}
 function syncUR(){$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length}
 let thumbT;
 function changed(){dirty=true;syncUR();save();clearTimeout(thumbT);thumbT=setTimeout(()=>drawStripThumb(fi),150)}
@@ -308,9 +325,7 @@ function changed(){dirty=true;syncUR();save();clearTimeout(thumbT);thumbT=setTim
 let db=null,saveT;
 function idb(){return new Promise(res=>{try{const r=indexedDB.open('flipblok',1);r.onupgradeneeded=()=>r.result.createObjectStore('notes',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const tx=(mode,fn)=>new Promise(res=>{if(!db)return res(null);try{const t=db.transaction('notes',mode),st=t.objectStore('notes'),r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null)}catch(e){res(null)}});
-function thumbURL(f){const c=document.createElement('canvas');c.width=160;c.height=120;const g=c.getContext('2d'),id=g.createImageData(160,120),d=id.data,pp=RGB[f.paper];
-  for(let y=0;y<120;y++)for(let x=0;x<160;x++){const k=colOf(f,y*2*W+x*2,null),c2=k<0?pp:RGB[k],i=(y*160+x)*4;d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2];d[i+3]=255}
-  g.putImageData(id,0,0);return c.toDataURL('image/png')}
+function thumbURL(f){const c=document.createElement('canvas'),pp=RGB[f.paper];thumbTo(c,W/2,H/2,p=>{const k=colOf(f,p,null);return k<0?pp:RGB[k]});return c.toDataURL('image/png')}
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,700)}
 function saveNow(){clearTimeout(saveT);note.updated=Date.now();note.thumb=thumbURL(note.frames[0]);note.blue=S.blue;
   try{localStorage.setItem('flip-last',note.id)}catch(e){}
@@ -318,7 +333,7 @@ function saveNow(){clearTimeout(saveT);note.updated=Date.now();note.thumb=thumbU
 const getNote=id=>tx('readonly',st=>st.get(id));
 const allNotes=()=>tx('readonly',st=>st.getAll());
 const delNote=id=>tx('readwrite',st=>st.delete(id));
-function openNote(n){stopPlay();note=n;fi=0;try{localStorage.setItem('flip-last',n.id)}catch(e){}if(n.blue)S.blue=n.blue;undoS.length=0;redoS.length=0;bind();buildStrip();syncAll();syncUR();syncSpeed();dirty=true}
+function openNote(n){stopPlay();S.float=null;setDims(n.orient);note=n;fi=0;try{localStorage.setItem('flip-last',n.id)}catch(e){}if(n.blue)S.blue=n.blue;undoS.length=0;redoS.length=0;bind();buildStrip();syncAll();syncUR();syncSpeed();dirty=true}
 async function migrateOld(){try{const j=JSON.parse(localStorage.getItem('flip-v3')||'null');if(!j)return null;
   const dec=s=>{const b=atob(s),a=new Uint8Array(N);for(let i=0;i<N&&i<b.length;i++)a[i]=b.charCodeAt(i);return a};
   const n=newNote();n.frames=[{L:j.L.map(dec),LC:j.LC,paper:j.paper??0}];if(j.blue)n.blue=j.blue;localStorage.removeItem('flip-v3');return n}catch(e){return null}}
@@ -331,6 +346,7 @@ function layout(){const r=stage.getBoundingClientRect(),dpr=window.devicePixelRa
   const cx=r.width/2,cy=TOP+(r.height-TOP-BOT)/2,mx=Math.max(0,(w-r.width)/2+60),my=Math.max(0,(h-(r.height-TOP-BOT))/2+60);
   if(Z.z<=1){Z.ox=0;Z.oy=0}Z.ox=Math.max(-mx,Math.min(mx,Z.ox));Z.oy=Math.max(-my,Math.min(my,Z.oy));
   cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=Math.round((cx-w/2+Z.ox)*dpr)/dpr+'px';cv.style.top=Math.round((cy-h/2+Z.oy)*dpr)/dpr+'px';
+  ov.style.width=cv.style.width;ov.style.height=cv.style.height;ov.style.left=cv.style.left;ov.style.top=cv.style.top;const ow=Math.round(w*dpr),oh=Math.round(h*dpr);if(ov.width!==ow||ov.height!==oh){ov.width=ow;ov.height=oh}drawOv();
   $('zlab').textContent=Math.round(Z.z*100)+'%'}
 const ZSTEPS=[1,1.5,2,3,4,6,8];
 function zoomStep(d){const i=ZSTEPS.findIndex(s=>s>=Z.z-.01);let j=d>0?(ZSTEPS[i]>Z.z+.01?i:i+1):(ZSTEPS[i]<Z.z-.01?i:i-1);j=Math.max(0,Math.min(ZSTEPS.length-1,j));
@@ -341,7 +357,7 @@ const ro=new ResizeObserver(fit);ro.observe(stage);
 let penSeen=false,stroke=null,gesture=null;const touches=new Map();
 function pt(e){const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(W-1,Math.floor((e.clientX-r.left)/r.width*W))),Math.max(0,Math.min(H-1,Math.floor((e.clientY-r.top)/r.height*H)))]}
 function onCanvas(e){const r=cv.getBoundingClientRect();return e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8}
-function cancelStroke(){if(!stroke)return;stroke=null;dropTop();dirty=true}
+function cancelStroke(){if(!stroke)return;const t=stroke.tool;stroke=null;if(t==='lasso'){drawOv();return}if(t==='drag')return;dropTop();dirty=true}
 const press=e=>e.pointerType==='pen'?(e.pressure||.5):.7;
 const twoT=()=>{const[a,b]=[...touches.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.bar,.tl'))return;e.preventDefault();
@@ -356,6 +372,11 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('.bar,.tl'))return;
   const[x,y]=pt(e);try{stage.setPointerCapture(e.pointerId)}catch(_){}
   T=layers[S.layer];
   if(S.tool==='fill'){pushUndo();fill(x,y);changed();return}
+  if(S.tool==='lasso'||S.tool==='edit'){if(!S.float&&S.tool==='edit')floatAll();
+    if(S.float){stroke={id:e.pointerId,tool:'drag',sx:x,sy:y,cx0:S.float.cx,cy0:S.float.cy};return}
+    stroke={id:e.pointerId,tool:'lasso',pts:[[x,y]]};drawOv();return}
+  if(S.tool==='text'){if(!S.text.trim()){$('badge').textContent='Сначала напиши текст в панели';return}
+    pushUndo();stroke={id:e.pointerId,tool:'text',base:layers[S.layer].slice()};placeText(x,y);dirty=true;return}
   pushUndo();
   stroke={id:e.pointerId,tool:S.tool,x,y,sx:x,sy:y,t:e.timeStamp,speed:0,p:press(e),n:0,v:S.tool==='eraser'?0:S.slot,
     mask:(S.tool==='pencil'&&(S.tip==='rails'||S.tip==='candy'))?new Uint8Array(N):null,base:S.tool==='shape'?layers[S.layer].slice():null};
@@ -369,6 +390,9 @@ stage.addEventListener('pointermove',e=>{
   if(!stroke||stroke.id!==e.pointerId)return;
   T=layers[S.layer];
   if(stroke.tool==='shape'){const[x,y]=pt(e);T.set(stroke.base);drawShape(stroke,stroke.sx,stroke.sy,x,y);dirty=true;return}
+  if(stroke.tool==='text'){const[x,y]=pt(e);T.set(stroke.base);placeText(x,y);dirty=true;return}
+  if(stroke.tool==='lasso'){const[x,y]=pt(e),l=stroke.pts[stroke.pts.length-1];if(x!==l[0]||y!==l[1]){stroke.pts.push([x,y]);drawOv()}return}
+  if(stroke.tool==='drag'){const[x,y]=pt(e);S.float.cx=stroke.cx0+x-stroke.sx;S.float.cy=stroke.cy0+y-stroke.sy;paintFloat();return}
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
   for(const ev of (evs.length?evs:[e])){const[x,y]=pt(ev),dt=Math.max(4,ev.timeStamp-stroke.t),inst=Math.hypot(x-stroke.x,y-stroke.y)/dt;
     stroke.speed=stroke.speed*.6+inst*.4;stroke.t=ev.timeStamp;stroke.p=press(ev);
@@ -377,27 +401,70 @@ stage.addEventListener('pointermove',e=>{
 function up(e){
   if(e.pointerType==='touch'){touches.delete(e.pointerId);
     if(gesture&&touches.size===0){if(!gesture.moved&&performance.now()-gesture.t<500)undo();gesture=null}}
-  if(stroke&&stroke.id===e.pointerId){stroke=null;changed()}}
+  if(stroke&&stroke.id===e.pointerId){const st=stroke;stroke=null;
+    if(st.tool==='lasso'){pushUndo();if(!selectLasso(st.pts))dropTop();drawOv();return}
+    if(st.tool==='drag'){dirty=true;return}
+    changed()}}
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 document.addEventListener('touchmove',e=>{if(stage.contains(e.target)&&!e.target.closest('.strip'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('select,input'))return;
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('select,input,textarea'))return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
   else if(e.key==='ArrowLeft')goFrame(fi-1);else if(e.key==='ArrowRight')goFrame(fi+1);else if(e.key===' '){e.preventDefault();PL.on?stopPlay():play()}});
 
 /* ---------- animation ---------- */
 const PL={on:false,i:0,t:0};
 const strip=$('strip');
-function goFrame(i){if(PL.on)stopPlay();if(i<0||i>=note.frames.length||P.open)return;fi=i;bind();syncAll();markStrip(fi);dirty=true}
+function goFrame(i){if(PL.on)stopPlay();commitFloat();if(i<0||i>=note.frames.length||P.open)return;fi=i;bind();syncAll();markStrip(fi);dirty=true}
 function buildStrip(){strip.innerHTML=note.frames.map((_,i)=>`<button class="fr" aria-label="Кадр ${i+1}"><canvas width="64" height="48"></canvas><b>${i+1}</b></button>`).join('');
   note.frames.forEach((_,i)=>drawStripThumb(i));markStrip(fi)}
-function drawStripThumb(i){const b=strip.children[i];if(!b)return;const f=note.frames[i],g=b.firstChild.getContext('2d'),id=g.createImageData(64,48),d=id.data,pp=RGB[f.paper];
-  for(let y=0;y<48;y++)for(let x=0;x<64;x++){const k=colOf(f,y*5*W+x*5,null),c=k<0?pp:RGB[k],j=(y*64+x)*4;d[j]=c[0];d[j+1]=c[1];d[j+2]=c[2];d[j+3]=255}g.putImageData(id,0,0)}
+function drawStripThumb(i){const b=strip.children[i];if(!b)return;const f=note.frames[i],pp=RGB[f.paper],[tw,th]=tsz([64,48]);thumbTo(b.firstChild,tw,th,p=>{const k=colOf(f,p,null);return k<0?pp:RGB[k]})}
 function markStrip(i){[...strip.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const b=strip.children[i];if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
   $('fcount').textContent=(i+1)+' / '+note.frames.length}
-function play(){if(note.frames.length<2||P.open)return;PL.on=true;PL.i=fi;PL.t=0;$('play').textContent='■ Стоп';$('play').setAttribute('aria-pressed','true')}
+function play(){if(note.frames.length<2||P.open)return;commitFloat();PL.on=true;PL.i=fi;PL.t=0;$('play').textContent='■ Стоп';$('play').setAttribute('aria-pressed','true')}
 function stopPlay(){if(!PL.on)return;PL.on=false;$('play').textContent='▶ Пуск';$('play').setAttribute('aria-pressed','false');markStrip(fi);dirty=true}
 function syncSpeed(){$('speed').value=note.speed}
+
+/* ---------- orientation ---------- */
+function thumbTo(c,tw,th,col){if(c.width!==tw)c.width=tw;if(c.height!==th)c.height=th;const g=c.getContext('2d'),id=g.createImageData(tw,th),d=id.data;
+  for(let y=0;y<th;y++){const sy=Math.floor((y+.5)*H/th)*W;for(let x=0;x<tw;x++){const cc=col(sy+Math.floor((x+.5)*W/tw)),j=(y*tw+x)*4;d[j]=cc[0];d[j+1]=cc[1];d[j+2]=cc[2];d[j+3]=255}}
+  g.putImageData(id,0,0)}
+const tsz=(big)=>W>H?big:[Math.round(big[1]*big[1]/big[0]),big[1]];
+function setDims(o){const v=o==='v';W=v?240:320;H=v?320:240;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}img=ctx.createImageData(W,H);pc.width=W;pc.height=H;
+  thumbs.forEach(c=>{const[a,b]=tsz([80,60]);c.width=a;c.height=b;c.style.width=(a*.6)+'px';c.style.height=(b*.6)+'px'});Z.z=1;fit()}
+
+/* ---------- text tool: DotGothic16 is drawn on a 16px pixel grid ---------- */
+let tmCache=null;
+function textMask(){const k=S.tsize,key=S.text+'|'+k;if(tmCache&&tmCache.key===key)return tmCache;
+  const lines=S.text.split('\n'),c=document.createElement('canvas'),g=c.getContext('2d');g.font='16px "DotGothic16"';
+  const w=Math.max(1,...lines.map(l=>Math.ceil(g.measureText(l).width)))+2,h=lines.length*18;c.width=w;c.height=h;
+  g.font='16px "DotGothic16"';g.textBaseline='top';g.fillStyle='#000';lines.forEach((l,i)=>g.fillText(l,0,i*18+1));
+  const a=g.getImageData(0,0,w,h).data,bits=new Uint8Array(w*h);for(let i=0;i<w*h;i++)bits[i]=a[i*4+3]>110?1:0;
+  return tmCache={key,w,h,k,bits}}
+function placeText(x,y){const m=textMask(),k=m.k,v=S.slot,x0=x-Math.floor(m.w*k/2),y0=y-Math.floor(m.h*k/2);
+  for(let j=0;j<m.h*k;j++)for(let i=0;i<m.w*k;i++)if(m.bits[((j/k)|0)*m.w+((i/k)|0)])put(x0+i,y0+j,v)}
+
+/* ---------- lasso & edit: a floating piece you can move, scale, rotate, flip ---------- */
+function pip(pts,x,y){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function makeFloat(src,sw,sh,cx,cy,base){S.float={l:S.layer,src,sw,sh,cx,cy,k:1,a:0,fx:false,fy:false,base};$('fk').value=100;$('fa').value=0;paintFloat();syncTool()}
+function selectLasso(pts){if(pts.length<3)return false;let x0=W,y0=H,x1=0,y1=0;for(const[x,y]of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const sw=x1-x0+1,sh=y1-y0+1;if(sw*sh<4)return false;const L=layers[S.layer],src=new Uint8Array(sw*sh),base=L.slice();let n=0;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const p=y*W+x;if(L[p]&&pip(pts,x+.5,y+.5)){src[(y-y0)*sw+x-x0]=L[p];base[p]=0;n++}}
+  if(!n)return false;makeFloat(src,sw,sh,x0+sw/2,y0+sh/2,base);return true}
+function floatAll(){if(S.float)return;const L=layers[S.layer];pushUndo();makeFloat(L.slice(),W,H,W/2,H/2,new Uint8Array(N))}
+function fcorners(F){const c=Math.cos(F.a),s=Math.sin(F.a),hw=F.sw/2*F.k,hh=F.sh/2*F.k;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([u,v])=>[F.cx+u*c-v*s,F.cy+u*s+v*c])}
+function paintFloat(){const F=S.float;if(!F)return;const L=layers[F.l];L.set(F.base);const c=Math.cos(F.a),s=Math.sin(F.a),hw=F.sw/2,hh=F.sh/2,cs=fcorners(F);
+  const bx0=Math.max(0,Math.floor(Math.min(...cs.map(p=>p[0])))),bx1=Math.min(W-1,Math.ceil(Math.max(...cs.map(p=>p[0])))),by0=Math.max(0,Math.floor(Math.min(...cs.map(p=>p[1])))),by1=Math.min(H-1,Math.ceil(Math.max(...cs.map(p=>p[1]))));
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const dx=x+.5-F.cx,dy=y+.5-F.cy;let u=(dx*c+dy*s)/F.k,v=(-dx*s+dy*c)/F.k;if(F.fx)u=-u;if(F.fy)v=-v;
+    const sx=Math.floor(u+hw),sy=Math.floor(v+hh);if(sx>=0&&sy>=0&&sx<F.sw&&sy<F.sh){const val=F.src[sy*F.sw+sx];if(val)L[y*W+x]=val}}
+  dirty=true;drawOv()}
+function commitFloat(){if(!S.float)return;S.float=null;drawOv();syncTool();changed()}
+function dropFloat(){if(!S.float)return;S.float=null;drawOv();syncTool()}
+const ov=$('ov'),og=ov.getContext('2d');
+function drawOv(){og.clearRect(0,0,ov.width,ov.height);const k=ov.width/W;og.lineWidth=Math.max(1.5,k*.5);
+  const path=pts=>{og.beginPath();pts.forEach(([x,y],i)=>i?og.lineTo(x*k,y*k):og.moveTo(x*k,y*k));og.closePath();og.setLineDash([6,5]);og.strokeStyle='#fff';og.stroke();og.lineDashOffset=5.5;og.strokeStyle='#000';og.stroke();og.lineDashOffset=0;og.setLineDash([])};
+  if(stroke&&stroke.tool==='lasso')path(stroke.pts.map(([x,y])=>[x+.5,y+.5]));
+  if(S.float)path(fcorners(S.float))}
 
 /* ---------- UI ---------- */
 const sel=(box,i)=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
@@ -416,16 +483,14 @@ const EYE='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="c
 lbox.innerHTML=[0,1,2].map(i=>`<div class="layer"><button class="pick" data-l="${i}"><canvas width="80" height="60"></canvas>Слой ${i+1}<span class="dots"><i></i><i></i></span></button><button class="eye" data-e="${i}" aria-label="Показать слой ${i+1}">${EYE}</button></div>`).join('');
 const thumbs=[...lbox.querySelectorAll('canvas')];
 
-function drawThumbs(){thumbs.forEach((c,l)=>{const g=c.getContext('2d'),id=g.createImageData(80,60),d=id.data,L=layers[l];
-  for(let y=0;y<60;y++)for(let x=0;x<80;x++){const v=L[(y*4)*W+x*4],i=(y*80+x)*4,cc=v?RGB[LC[l][v-1]]:[255,255,255];d[i]=cc[0];d[i+1]=cc[1];d[i+2]=cc[2];d[i+3]=255}
-  g.putImageData(id,0,0)})}
+function drawThumbs(){const[tw,th]=tsz([80,60]);thumbs.forEach((c,l)=>{const L=layers[l];thumbTo(c,tw,th,p=>{const v=L[p];return v?RGB[LC[l][v-1]]:[255,255,255]})})}
 function drawPats(){const c=PALHEX[LC[S.layer][S.slot-1]],col=c==='#ffffff'?'#999':c;
   [...pats.children].forEach((b,i)=>{const g=b.firstChild.getContext('2d');g.clearRect(0,0,36,36);g.fillStyle=col;for(let y=0;y<12;y++)for(let x=0;x<12;x++)if(PF[i](x,y))g.fillRect(x*3,y*3,3,3)})}
 function drawSizes(){const arr=SIZES[S.tool]||SIZES.pencil,sq=S.tool==='pencil'&&(S.tip==='square'||S.tip==='squareP');
   [...sizes.children].forEach((b,i)=>{const g=b.firstChild.getContext('2d');g.clearRect(0,0,36,36);g.fillStyle=ink();const d=arr[i],o=sq?sqOff(d):offsets(d),k=d>12?1:d>8?2:3;
     for(let j=0;j<o.length;j+=2)g.fillRect(18+o[j]*k-1,18+o[j+1]*k-1,k,k)})}
 function syncTool(){const t=S.tool;sel(tools,TOOLS.findIndex(x=>x[0]===t));
-  $('gTips').hidden=t!=='pencil';$('gShapes').hidden=t!=='shape';$('gPats').hidden=!(t==='brush'||t==='fill');$('gSizes').hidden=t==='fill';
+  $('gTips').hidden=t!=='pencil';$('gShapes').hidden=t!=='shape';$('gPats').hidden=!(t==='brush'||t==='fill');$('gSizes').hidden=['fill','text','lasso','edit'].includes(t);$('gText').hidden=t!=='text';$('gLasso').hidden=t!=='lasso';$('gFloat').hidden=!S.float;$('paste').disabled=!S.clip;
   sel(tips,TIPS.findIndex(x=>x[0]===S.tip));sel(shapes,SHAPES.findIndex(x=>x[0]===S.shape));
   [...pats.children][0].hidden=t==='brush';
   $('patTitle').textContent=t==='fill'?'Заливка: сплошная или узором':'Узор кисти';
@@ -446,7 +511,7 @@ function syncBlue(){PALHEX[5]=BLUES[S.blue];setPal();[...$('blue').children].for
 function syncAll(){syncBlue();syncTool();syncColors();syncLayers();dirty=true}
 
 const on=(box,f)=>box.onclick=e=>{const b=e.target.closest('button');if(b&&box.contains(b))f(b)};
-on(tools,b=>{S.tool=TOOLS[idx(tools,b)][0];syncTool()});
+on(tools,b=>{commitFloat();S.tool=TOOLS[idx(tools,b)][0];syncTool();if(S.tool==='edit')floatAll()});
 on(tips,b=>{S.tip=TIPS[idx(tips,b)][0];syncTool()});
 on(shapes,b=>{S.shape=SHAPES[idx(shapes,b)][0];syncTool()});
 on(pats,b=>{const i=idx(pats,b);if(S.tool==='fill')S.fpat=i;else S.pat=i;syncTool()});
@@ -456,7 +521,7 @@ on(slots,b=>{S.slot=idx(slots,b)+1;syncColors();if(S.tool==='eraser'){S.tool='pe
 on(pal,b=>{const c=idx(pal,b);if(LC[S.layer][S.slot-1]===c)return;pushUndo();LC[S.layer][S.slot-1]=c;syncColors();changed()});
 on(papers,b=>{pushUndo();S.paper=cur().paper=idx(papers,b);syncColors();changed()});
 on($('blue'),b=>{S.blue=b.dataset.b;syncAll();save()});
-on(lbox,b=>{if(b.dataset.l!==undefined){S.layer=+b.dataset.l;S.vis[S.layer]=true;T=layers[S.layer]}else{const i=+b.dataset.e;S.vis[i]=!S.vis[i]}syncLayers();syncColors();dirty=true;save()});
+on(lbox,b=>{if(b.dataset.l!==undefined){commitFloat();S.layer=+b.dataset.l;S.vis[S.layer]=true;T=layers[S.layer]}else{const i=+b.dataset.e;S.vis[i]=!S.vis[i]}syncLayers();syncColors();dirty=true;save()});
 $('undo').onclick=undo;$('redo').onclick=redo;
 $('clearL').onclick=()=>{pushUndo();layers[S.layer].fill(0);changed()};
 $('newSheet').onclick=()=>{pushUndo();layers.forEach(a=>a.fill(0));changed()};
@@ -520,8 +585,21 @@ glist.onclick=async e=>{const b=e.target.closest('button'),c=e.target.closest('.
   else if(b.classList.contains('dup')){const n=await getNote(id)||note;const m={...n,id:uid(),created:Date.now(),updated:Date.now(),frames:n.frames.map(cloneFrame)};await tx('readwrite',st=>st.put(m));showGal()}
   else if(b.classList.contains('del')){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно удалить?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Удалить'}},3000);return}
     await delNote(id);if(id===note.id){const rest=((await allNotes())||[]).sort((a,b)=>b.updated-a.updated);openNote(rest[0]||newNote());await saveNow()}showGal()}};
-async function newFlip(){await saveNow();openNote(newNote());await saveNow();gal.classList.remove('on')}
-$('gNew').onclick=newFlip;$('newNote').onclick=newFlip;$('gClose').onclick=()=>gal.classList.remove('on');$('myNotes').onclick=showGal;
+async function newFlip(o){await saveNow();openNote(newNote(o));await saveNow();gal.classList.remove('on')}
+$('gNew').onclick=()=>newFlip('h');$('gNewV').onclick=()=>newFlip('v');$('newNote').onclick=()=>newFlip('h');$('newNoteV').onclick=()=>newFlip('v');
+/* text & float controls */
+$('txt').oninput=e=>{S.text=e.target.value;tmCache=null};
+on($('tsz'),b=>{S.tsize=idx($('tsz'),b)+1;sel($('tsz'),S.tsize-1)});
+$('fk').oninput=e=>{if(S.float){S.float.k=+e.target.value/100;paintFloat()}};
+$('fa').oninput=e=>{if(S.float){S.float.a=+e.target.value*Math.PI/180;paintFloat()}};
+$('f90').onclick=()=>{if(!S.float)return;let d=(Math.round(+$('fa').value/90)*90+90);if(d>180)d-=360;$('fa').value=d;S.float.a=d*Math.PI/180;paintFloat()};
+$('ffx').onclick=()=>{if(S.float){S.float.fx=!S.float.fx;paintFloat()}};
+$('ffy').onclick=()=>{if(S.float){S.float.fy=!S.float.fy;paintFloat()}};
+$('fstamp').onclick=()=>{if(S.float){S.float.base=layers[S.float.l].slice();changed()}};
+$('fclip').onclick=()=>{if(S.float){S.clip={src:S.float.src.slice(),sw:S.float.sw,sh:S.float.sh};$('paste').disabled=false;$('fclip').textContent='Скопировано'}};
+$('fdel').onclick=()=>{if(S.float){layers[S.float.l].set(S.float.base);S.float=null;drawOv();syncTool();changed()}};
+$('fok').onclick=commitFloat;
+$('paste').onclick=()=>{if(!S.clip)return;commitFloat();pushUndo();const c=S.clip;makeFloat(c.src.slice(),c.sw,c.sh,W/2,H/2,layers[S.layer].slice())};$('gClose').onclick=()=>gal.classList.remove('on');$('myNotes').onclick=showGal;
 $('gallery').onclick=()=>$('file').click();
 
 
@@ -591,6 +669,7 @@ const tmo=new MutationObserver(()=>setTimeout(drawSizes,0));tmo.observe(document
   if(!n){const all=(await allNotes())||[];all.sort((a,b)=>b.updated-a.updated);n=all[0]||await migrateOld()}
   openNote(n||newNote());saveNow()})();
 syncAll();syncUR();fit();requestAnimationFrame(loop);
+try{document.fonts.load('16px "DotGothic16"').then(()=>{tmCache=null})}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
