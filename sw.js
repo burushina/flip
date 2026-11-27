@@ -1,5 +1,5 @@
 // Offline support: the page itself is fetched fresh when online, everything is cached for offline use.
-const CACHE = 'flip-v3';
+const CACHE = 'flip-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

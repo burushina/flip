@@ -21,14 +21,15 @@
    PICTURE: сам пиксельный холст, крупно
    COLOUR and TYPE: бумага #f4f1e8, чернила #151515, жёлтый акцент #ffe600; DotGothic16
    LAYOUT: альбомная: холст слева, панель справа; книжная: холст сверху, панель снизу */
-:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#19191b);--ink:light-dark(#151515,#f1efe8);--card:light-dark(#ffffff,#2a2a2e);--line:light-dark(#151515,#050505);--muted:light-dark(#6b675e,#a8a49a);--acc:#ffe600;--bezel:#24242a}
+:root{color-scheme:light dark;--bg:#f4f1e8;--ink:#151515;--card:#ffffff;--line:#151515;--muted:#6b675e;--acc:#ffe600;--bezel:#24242a}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#f4f1e8,#19191b);--ink:light-dark(#151515,#f1efe8);--card:light-dark(#ffffff,#2a2a2e);--line:light-dark(#151515,#050505);--muted:light-dark(#6b675e,#a8a49a)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.3 "DotGothic16",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-@media (max-aspect-ratio:1/1){body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.3 "DotGothic16",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;grid-template-columns:minmax(0,1fr);height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
 .stage{position:relative;margin:8px;border-radius:24px;background:var(--bezel);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 2px 0 #3b3b42,0 5px 0 #0007}
-#ov{position:absolute;z-index:1;pointer-events:none}
+#ov{position:absolute;z-index:1;pointer-events:none}#cv{z-index:1!important}
 textarea{width:100%;font:16px/1.3 "DotGothic16",system-ui,sans-serif;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical;user-select:text;-webkit-user-select:text}
 #cv{position:absolute;display:block;z-index:0;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;-webkit-touch-callout:none;box-shadow:0 0 0 3px #0d0d0f,0 0 0 6px #34343b}
 .bar{position:absolute;left:0;right:0;top:0;padding:8px 10px;display:flex;align-items:center;gap:8px;z-index:2;background:var(--bezel)}
@@ -90,18 +91,122 @@ input[type=range]{width:100%;height:36px;accent-color:#151515}
 .out.on{display:flex}
 .out img{max-width:min(92vw,1280px);max-height:70dvh;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;box-shadow:0 0 0 3px #fff}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
+
+.bar{gap:6px}.bar .sp{flex:1}.bar .nw{flex-wrap:nowrap;gap:5px}.bar .div{width:2px;height:30px;background:#44444c;margin:0 2px}
+.bar button,.side button{width:44px;padding:0;display:grid;place-items:center}
+.bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar .lay{width:auto;padding:0 8px;display:flex;gap:4px;align-items:center}.bar .lay b{font:400 15px "DotGothic16",system-ui}
+.side{position:absolute;left:8px;top:70px;bottom:132px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;overflow-y:auto;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}.side .gap{flex:1;min-height:6px}
+.side #sizes{display:flex;flex-direction:column;gap:5px}.side .sz{width:44px;height:44px;padding:0;background:#e8e3d8;border-color:#0d0d0f}
+.side .sz[aria-pressed=true]{background:#ffe600}.side .zl{font-size:12px;width:52px}
+.pop{position:absolute;top:62px;right:10px;z-index:6;width:min(360px,calc(100% - 20px));max-height:calc(100% - 196px);overflow-y:auto;touch-action:pan-y;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 10px 30px #0008}
+.pop.left{left:10px;right:auto}.pop h2{margin:0 0 7px;font-size:13px;font-weight:400;color:var(--muted)}.pop h2.sub{margin-top:12px}
+#ph{background:var(--card);border-color:#ffe600}
+.card2{position:absolute;left:50%;transform:translateX(-50%);bottom:132px;z-index:4;width:min(560px,calc(100% - 140px));background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 10px 30px #0008;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card2 .frow{display:flex;gap:12px;width:100%}.card2 label{flex:1;font-size:13px;color:var(--muted)}
+.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:7;background:#151515;color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.errbar{position:fixed;left:0;right:0;top:0;z-index:20;background:#ff1717;color:#fff;padding:10px 14px;font:14px system-ui}
+.errbar[hidden]{display:none}
+.pop[hidden],.card2[hidden],#gSizes[hidden]{display:none}
+.refwrap{position:absolute;z-index:0;overflow:hidden;pointer-events:none}.refwrap img{position:absolute;max-width:none;transform-origin:50% 50%}
+.refwrap[hidden]{display:none}
+body.focus .tl{display:none}
 </style>
 </head>
 <body>
+<div class="errbar" id="errbar" hidden></div>
+<script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.hidden=false;b.textContent='Ошибка: '+e.message+(e.lineno?' (строка '+e.lineno+')':'')+'. Сделай скрин и пришли.'}});</script>
 <main class="stage" id="stage">
   <div class="bar">
-    <span class="badge" id="badge">Слой 1</span>
-    <span class="row" id="qslots"></span>
-    <span class="row" style="margin-left:auto;flex-wrap:nowrap"><button id="zout" aria-label="Отдалить">−</button><button id="zlab" class="zl" aria-label="Сбросить зум">100%</button><button id="zin" aria-label="Приблизить">+</button></span>
-    <span class="row" style="flex-wrap:nowrap"><button id="undo" aria-label="Отменить">↶</button><button id="redo" aria-label="Вернуть">↷</button></span>
+    <button id="galBtn" aria-label="Мои флипноты" title="Мои флипноты"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+    <button id="actBtn" aria-label="Действия: фото, сохранить, новый" title="Действия"><svg viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0-5 5L3 17l4 4 6.5-6.5a4 4 0 0 0 5-5l-3 3-3-3z"/></svg></button>
+    <span class="sp"></span>
+    <span class="row nw" id="tools"></span>
+    <span class="div"></span>
+    <button id="layBtn" class="lay" aria-label="Слои"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><b id="badge">1</b></button>
+    <span class="row nw" id="qslots"></span>
   </div>
+
+  <div class="side">
+    <div class="sizes" id="gSizes"><div id="sizes"></div></div>
+    <button id="undo" aria-label="Отменить">↶</button>
+    <button id="redo" aria-label="Вернуть">↷</button>
+    <span class="gap"></span>
+    <button id="focusBtn" aria-label="Холст на весь экран" title="Холст крупнее">⤢</button>
+    <button id="zin" aria-label="Приблизить">+</button>
+    <button id="zlab" class="zl" aria-label="Сбросить зум">100%</button>
+    <button id="zout" aria-label="Отдалить">−</button>
+  </div>
+
   <canvas id="cv" width="320" height="240" aria-label="Холст"></canvas>
+  <div class="refwrap" id="refwrap" hidden><img id="refimg" alt=""></div>
   <canvas id="ov" width="320" height="240" aria-hidden="true"></canvas>
+  <div class="toast" id="toast"></div>
+
+  <!-- popovers -->
+  <div class="pop left" id="popAct" hidden>
+    <h2>Фото</h2>
+    <div class="row"><button id="photo">Камера</button><button id="gallery">Загрузить фото</button></div>
+    <h2 class="sub">Референс: картинка без обработки под рисунком, как калька. В PNG/GIF не попадает</h2>
+    <div class="row"><button id="refAdd">Добавить референс</button><button id="refEdit" hidden>Настроить референс</button></div>
+    <input type="file" id="rfile" accept="image/*" hidden>
+    <h2 class="sub">Флипнот</h2>
+    <div class="row"><button id="myNotes">Мои флипноты</button><button id="newNote">+ Новый ▭</button><button id="newNoteV">+ Новый ▯</button></div>
+    <h2 class="sub">Формат холста этого флипнота (края обрежутся)</h2>
+    <div class="row" id="orient"><button data-o="h">▭ Горизонтальный</button><button data-o="v">▯ Вертикальный</button></div>
+    <h2 class="sub">Сохранить в Фото</h2>
+    <div class="row"><button id="png">Кадр (PNG)</button><button id="gifb">Анимация (GIF)</button></div>
+    <h2 class="sub">Резервная копия (с кадрами и слоями, можно дальше редактировать)</h2>
+    <div class="row"><button id="expP">Сохранить в Файлы</button><button id="impP">Открыть из Файлов</button></div>
+    <input type="file" id="pfile" accept=".json,application/json" hidden>
+    <h2 class="sub">Бумага</h2><div class="row mini" id="papers"></div>
+    <h2 class="sub">Синий</h2><div class="row" id="blue"><button data-b="deep">Тёмный, как в кистях</button><button data-b="sky">Голубой, как в 3DS</button></div>
+    <p class="tip">Два пальца: щипок приближает, касание отменяет шаг. После первого касания Pencil пальцы не рисуют. Всё сохраняется само.</p>
+    <input type="file" id="file" accept="image/*" hidden>
+    <video id="vid" playsinline muted hidden></video>
+  </div>
+
+  <div class="pop" id="popPen" hidden><div id="gTips"><h2>Наконечник карандаша</h2><div class="row tips" id="tips"></div></div></div>
+  <div class="pop" id="popBrush" hidden><div id="gPats"><h2 id="patTitle">Узор</h2><div class="row" id="pats"></div></div></div>
+  <div class="pop" id="popShape" hidden><div id="gShapes"><h2>Фигура</h2><div class="row tips" id="shapes"></div></div></div>
+  <div class="pop" id="popText" hidden><div id="gText"><h2>Напиши текст, потом коснись холста. Тяни, чтобы подвинуть</h2>
+    <textarea id="txt" rows="2" placeholder="there is no choice" aria-label="Текст"></textarea>
+    <h2 class="sub">Размер</h2><div class="row" id="tsz"><button aria-pressed="true">×1</button><button>×2</button><button>×3</button></div></div></div>
+
+  <div class="pop" id="popLay" hidden><h2>Слои (1 сверху)</h2><div id="layers"></div>
+    <div class="row" style="margin-top:8px"><button id="clearL">Очистить слой</button><button id="newSheet">Очистить кадр</button></div>
+    <div class="row" id="refRow" style="margin-top:8px" hidden><button id="refEdit2">Референс: настроить</button><button id="refVis2">Скрыть</button></div></div>
+
+  <div class="pop" id="popCol" hidden><h2 id="colTitle">Цвета слоя 1: у слоя всего два</h2>
+    <div class="row" id="slots"></div>
+    <h2 class="sub" id="palTitle">Сменить цвет 1 (перекрасит весь слой)</h2>
+    <div class="row mini" id="pal"></div></div>
+
+  <div class="pop" id="ph" hidden>
+    <div class="row" style="margin-bottom:8px"><button id="phOk" aria-pressed="true">✓ Готово</button><button id="phCancel">Отмена</button></div>
+    <h2 id="phHead">Фото ложится на слой 3 его двумя цветами</h2>
+    <div class="row" id="phLive" style="margin-bottom:8px"><button id="phShot" aria-pressed="true">● Снять</button><button id="phFlip">Другая камера</button><button id="phGal">Из галереи</button></div>
+    <h2 class="sub">Холст</h2><div class="row" id="phOrient"><button data-o="h">▭ Горизонт.</button><button data-o="v">▯ Вертик.</button><button data-o="auto">По фото</button></div>
+    <h2 class="sub">Режим</h2><div class="row" id="phMode"><button data-m="1">1 цвет</button><button data-m="2">2 цвета</button><button data-m="3">Линии</button></div>
+    <h2 class="sub">Тени (цвет 1 слоя 3)</h2><div class="row mini" id="phC1"></div>
+    <div id="phC2wrap"><h2 class="sub">Полутона (цвет 2 слоя 3)</h2><div class="row mini" id="phC2"></div></div>
+    <h2 class="sub">Размер точки</h2><div class="row" id="phRes"><button>1</button><button>2</button><button>3</button><button>4</button></div>
+    <h2 class="sub">Светлее / темнее</h2><input type="range" id="phB" min="-40" max="40" value="8" aria-label="Яркость">
+    <h2>Контраст</h2><input type="range" id="phK" min="60" max="220" value="120" aria-label="Контраст">
+  </div>
+
+  <div class="card2" id="gRef" hidden>
+    <div class="frow"><label>Видимость <input type="range" id="rOp" min="10" max="100" value="45"></label><label>Масштаб <input type="range" id="rK" min="10" max="400" value="100"></label><label>Поворот <input type="range" id="rA" min="-180" max="180" value="0"></label></div>
+    <div class="row"><button id="rMove" aria-pressed="true">✋ Двигать пальцем</button><button id="rVis">Скрыть</button><button id="rDel">Убрать</button><button id="rOk" aria-pressed="true">Готово</button></div>
+  </div>
+  <div class="card2" id="gLasso" hidden><span>Обведи кусок на текущем слое, потом тяни его</span><button id="paste" disabled>Вставить из буфера</button></div>
+  <div class="card2" id="gFloat" hidden>
+    <div class="frow"><label>Масштаб <input type="range" id="fk" min="25" max="400" value="100"></label><label>Поворот <input type="range" id="fa" min="-180" max="180" value="0"></label></div>
+    <div class="row"><button id="f90">↻ 90°</button><button id="ffx">⇋</button><button id="ffy">⇵</button><button id="fstamp">Штамп</button><button id="fclip">В буфер</button><button id="fdel">Удалить</button><button id="fok" aria-pressed="true">Готово</button></div>
+  </div>
+
   <div class="tl">
     <div class="ctl">
       <button id="prevF" aria-label="Предыдущий кадр">◀</button><span class="fc" id="fcount">1 / 1</span><button id="nextF" aria-label="Следующий кадр">▶</button>
@@ -114,68 +219,6 @@ input[type=range]{width:100%;height:36px;accent-color:#151515}
     <div class="strip" id="strip"></div>
   </div>
 </main>
-
-<aside class="panel">
-  <div class="grp">
-    <div class="row">
-      <button id="photo">Камера</button>
-      <button id="gallery">Загрузить фото</button>
-    </div>
-    <div class="row" style="margin-top:6px">
-      <button id="myNotes">Мои флипноты</button>
-      <button id="newNote">+ Новый ▭</button>
-      <button id="newNoteV">+ Новый ▯</button>
-    </div>
-    <h2 class="sub">Сохранить в Фото</h2>
-    <div class="row"><button id="png">Кадр (PNG)</button><button id="gifb">Анимация (GIF)</button></div>
-    <input type="file" id="file" accept="image/*" hidden>
-    <video id="vid" playsinline muted hidden></video>
-  </div>
-
-  <div class="grp" id="ph" hidden>
-    <h2 id="phHead">Фото ложится на слой 3 его двумя цветами. Рисуй поверх на слоях 1–2</h2>
-    <div class="row" id="phLive" style="margin-bottom:8px"><button id="phShot" aria-pressed="true">● Снять</button><button id="phFlip">Другая камера</button><button id="phGal">Из галереи</button></div>
-    <div class="row" id="phMode"><button data-m="1">1 цвет</button><button data-m="2">2 цвета</button><button data-m="3">Линии</button></div>
-    <h2 class="sub">Тени (цвет 1 слоя 3)</h2><div class="row mini" id="phC1"></div>
-    <div id="phC2wrap"><h2 class="sub">Полутона (цвет 2 слоя 3)</h2><div class="row mini" id="phC2"></div></div>
-    <h2 class="sub">Разрешение (размер точки)</h2><div class="row" id="phRes"><button>1</button><button>2</button><button>3</button><button>4</button></div>
-    <h2 class="sub">Светлее / темнее</h2><input type="range" id="phB" min="-40" max="40" value="8" aria-label="Яркость">
-    <h2>Контраст</h2><input type="range" id="phK" min="60" max="220" value="120" aria-label="Контраст">
-    <div class="row" style="margin-top:8px"><button id="phCancel">Отмена</button><button id="phOk" aria-pressed="true">Готово</button></div>
-  </div>
-
-  <div class="grp"><h2>Инструмент</h2><div class="row" id="tools"></div></div>
-  <div class="grp" id="gTips"><h2>Наконечник</h2><div class="row tips" id="tips"></div></div>
-  <div class="grp" id="gShapes" hidden><h2>Фигура</h2><div class="row tips" id="shapes"></div></div>
-  <div class="grp" id="gPats" hidden><h2 id="patTitle">Узор</h2><div class="row" id="pats"></div></div>
-  <div class="grp" id="gText" hidden><h2>Текст: напиши, потом нажми на холст. Тяни, чтобы подвинуть</h2>
-    <textarea id="txt" rows="2" placeholder="there is no choice" aria-label="Текст"></textarea>
-    <h2 class="sub">Размер</h2><div class="row" id="tsz"><button aria-pressed="true">×1</button><button>×2</button><button>×3</button></div>
-  </div>
-  <div class="grp" id="gLasso" hidden><h2>Обведи кусок на текущем слое, потом тяни его</h2>
-    <div class="row"><button id="paste" disabled>Вставить из буфера</button></div>
-  </div>
-  <div class="grp" id="gFloat" hidden><h2>Выделение: тяни пальцем или Pencil</h2>
-    <h2 class="sub">Масштаб</h2><input type="range" id="fk" min="25" max="400" value="100" aria-label="Масштаб">
-    <h2>Поворот</h2><input type="range" id="fa" min="-180" max="180" value="0" aria-label="Поворот">
-    <div class="row"><button id="f90">↻ 90°</button><button id="ffx">⇋ Отразить</button><button id="ffy">⇵ Отразить</button></div>
-    <div class="row" style="margin-top:6px"><button id="fstamp">Штамп</button><button id="fclip">В буфер</button><button id="fdel">Удалить</button><button id="fok" aria-pressed="true">Готово</button></div>
-  </div>
-  <div class="grp" id="gSizes"><h2>Толщина</h2><div class="row" id="sizes"></div></div>
-
-  <div class="grp"><h2 id="colTitle">Цвета слоя 1: у слоя всего два</h2>
-    <div class="row" id="slots"></div>
-    <h2 class="sub" id="palTitle">Сменить цвет 1 (перекрасит весь слой)</h2>
-    <div class="row mini" id="pal"></div>
-  </div>
-  <div class="grp"><h2>Слои (1 сверху)</h2><div id="layers"></div>
-    <div class="row" style="margin-top:8px"><button id="clearL">Очистить слой</button><button id="newSheet">Очистить кадр</button></div>
-  </div>
-  <div class="grp"><h2>Бумага</h2><div class="row mini" id="papers"></div>
-    <h2 class="sub">Синий</h2><div class="row" id="blue"><button data-b="deep">Тёмный, как в кистях</button><button data-b="sky">Голубой, как в файлах 3DS</button></div>
-  </div>
-  <p class="tip">Касание двумя пальцами отменяет шаг. После первого касания Pencil пальцы не рисуют. Всё сохраняется само.</p>
-</aside>
 
 <div class="gal" id="gal" role="dialog" aria-label="Мои флипноты">
   <div class="ghead"><h2>Мои флипноты</h2><button id="gNew" aria-pressed="true">+ Горизонтальный</button><button id="gNewV" aria-pressed="true">+ Вертикальный</button><button id="gClose">Закрыть</button></div>
@@ -203,7 +246,16 @@ const PATS=[['1'],['000','010','000'],['10','00'],['0101','0010','0101','1000'],
 const PATN=['Сплошной','Редкий','Плотный','Решётка','Строки','Полосы','Штриховка','Печенье','Плата'];
 const PF=PATS.map(m=>{const ph=m.length,pw=m[0].length;return(x,y)=>m[y%ph][x%pw]==='1'});
 
-const TOOLS=[['pencil','Карандаш'],['brush','Кисть'],['eraser','Ластик'],['fill','Заливка'],['shape','Фигуры'],['text','Текст'],['lasso','Лассо'],['edit','Правка']];
+const TOOLS=[['lasso','Лассо'],['edit','Правка: двигать, крутить слой'],['pencil','Карандаш'],['brush','Кисть с узором'],['eraser','Ластик'],['fill','Заливка'],['shape','Фигуры'],['text','Текст']];
+const ICON={lasso:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="10" rx="8" ry="5.5" stroke-dasharray="3 2.5"/><path d="M6 14c-2 3 0 6 3 5"/></svg>',
+ edit:'<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg>',
+ brush:'<svg viewBox="0 0 24 24"><path d="M19 3l2 2-9 10-3-3z"/><path d="M8 13c-3 0-4 2-4 4s-2 3-2 3c3 1 8 1 9-2 .6-2-.5-4-3-5z"/></svg>',
+ eraser:'<svg viewBox="0 0 24 24"><path d="M15 4l6 6-10 10H6l-4-4z"/><path d="M9 20h12M8 11l6 6"/></svg>',
+ fill:'<svg viewBox="0 0 24 24"><path d="M4 11l7-7 8 8-7 7z"/><path d="M4 11h15"/><path d="M21 15c0 2 1.5 3 1.5 4.5a1.5 1.5 0 0 1-3 0c0-1.5 1.5-2.5 1.5-4.5z"/></svg>',
+ shape:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="10"/><circle cx="16" cy="16" r="5"/></svg>',
+ text:'<svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg>'};
+const POP={pencil:'popPen',brush:'popBrush',fill:'popBrush',shape:'popShape',text:'popText'};
 const TIPS=[['needle','Игла'],['circle','Круг'],['square','Квадрат'],['circleP','Круг, нажим'],['squareP','Квадрат, нажим'],['speed','Скоростная'],['paint','Кисточка'],['slime','Слизь'],['rails','Рельсы'],['candy','Конфета'],['speck','Крапинки'],['sand','Песок'],['kanji','Кандзи'],['sticks','Палочки'],['air','Аэрограф'],['spray','Баллончик']];
 const FIXED=new Set(['needle','rails','candy','speck','sand','kanji','sticks','air','spray']);
 const SHAPES=[['line','Линия'],['rect','Прямоугольник'],['square','Квадрат'],['ellipse','Эллипс'],['circle','Круг']];
@@ -298,11 +350,11 @@ bind();
 /* ---------- render ---------- */
 let dirty=true;
 function colOf(f,p,vis){for(let l=0;l<3;l++){const v=f.L[l][p];if((!vis||vis[l])&&v)return f.LC[l][v-1]}return -1}
-function drawFrame(f,d,prev,vis){const pp=RGB[f.paper];
+function drawFrame(f,d,prev,vis,tp){const pp=RGB[f.paper];
   for(let p=0,i=0;p<N;p++,i+=4){const k=colOf(f,p,vis);let c=k<0?pp:RGB[k];
     if(k<0&&prev){const q=colOf(prev,p,null);if(q>=0){const a=RGB[q];d[i]=pp[0]*.72+a[0]*.28;d[i+1]=pp[1]*.72+a[1]*.28;d[i+2]=pp[2]*.72+a[2]*.28;d[i+3]=255;continue}}
-    d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}}
-function render(){if(PL.on)return;drawFrame(cur(),img.data,S.onion&&fi>0?note.frames[fi-1]:null,S.vis);ctx.putImageData(img,0,0);drawThumbs()}
+    if(k<0&&tp){d[i+3]=0;continue}d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}}
+function render(){if(PL.on)return;const tp=!!(note.ref&&note.ref.vis);if(tp){const c=RGB[cur().paper];refwrap.style.background='rgb('+c+')'}drawFrame(cur(),img.data,S.onion&&fi>0?note.frames[fi-1]:null,S.vis,tp);ctx.putImageData(img,0,0);drawThumbs()}
 function loop(t){requestAnimationFrame(loop);
   if(PL.on){const iv=1000/SPEEDS[note.speed];if(t-PL.t>=iv){PL.t=t;PL.i=(PL.i+1)%note.frames.length;drawFrame(note.frames[PL.i],img.data,null,null);ctx.putImageData(img,0,0);markStrip(PL.i)}return}
   if(dirty){dirty=false;render()}}
@@ -333,20 +385,20 @@ function saveNow(){clearTimeout(saveT);note.updated=Date.now();note.thumb=thumbU
 const getNote=id=>tx('readonly',st=>st.get(id));
 const allNotes=()=>tx('readonly',st=>st.getAll());
 const delNote=id=>tx('readwrite',st=>st.delete(id));
-function openNote(n){stopPlay();S.float=null;setDims(n.orient);note=n;fi=0;try{localStorage.setItem('flip-last',n.id)}catch(e){}if(n.blue)S.blue=n.blue;undoS.length=0;redoS.length=0;bind();buildStrip();syncAll();syncUR();syncSpeed();dirty=true}
+function openNote(n){stopPlay();$('gRef').hidden=true;S.float=null;setDims(n.orient);sel($('orient'),(n.orient||'h')==='h'?0:1);note=n;fi=0;try{localStorage.setItem('flip-last',n.id)}catch(e){}if(n.blue)S.blue=n.blue;undoS.length=0;redoS.length=0;bind();buildStrip();syncAll();syncUR();syncSpeed();layoutRef();dirty=true}
 async function migrateOld(){try{const j=JSON.parse(localStorage.getItem('flip-v3')||'null');if(!j)return null;
   const dec=s=>{const b=atob(s),a=new Uint8Array(N);for(let i=0;i<N&&i<b.length;i++)a[i]=b.charCodeAt(i);return a};
   const n=newNote();n.frames=[{L:j.L.map(dec),LC:j.LC,paper:j.paper??0}];if(j.blue)n.blue=j.blue;localStorage.removeItem('flip-v3');return n}catch(e){return null}}
 
 /* ---------- zoom & pan ---------- */
-const Z={z:1,ox:0,oy:0,base:1};const TOP=62,BOT=122;
-function fit(){const r=stage.getBoundingClientRect(),dpr=window.devicePixelRatio||1,a=Math.min((r.width-12)/W,(r.height-TOP-BOT)/H);
+const Z={z:1,ox:0,oy:0,base:1};const TOP=62;let BOT=122;
+function fit(){const r=stage.getBoundingClientRect(),dpr=window.devicePixelRatio||1,a=Math.min((r.width-150)/W,(r.height-TOP-BOT)/H);
   Z.base=Math.max(Math.floor(a*dpr)/dpr,.5);layout()}
 function layout(){const r=stage.getBoundingClientRect(),dpr=window.devicePixelRatio||1,sc=Math.max(1/dpr,Math.round(Z.base*Z.z*dpr)/dpr),w=W*sc,h=H*sc;
   const cx=r.width/2,cy=TOP+(r.height-TOP-BOT)/2,mx=Math.max(0,(w-r.width)/2+60),my=Math.max(0,(h-(r.height-TOP-BOT))/2+60);
   if(Z.z<=1){Z.ox=0;Z.oy=0}Z.ox=Math.max(-mx,Math.min(mx,Z.ox));Z.oy=Math.max(-my,Math.min(my,Z.oy));
   cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=Math.round((cx-w/2+Z.ox)*dpr)/dpr+'px';cv.style.top=Math.round((cy-h/2+Z.oy)*dpr)/dpr+'px';
-  ov.style.width=cv.style.width;ov.style.height=cv.style.height;ov.style.left=cv.style.left;ov.style.top=cv.style.top;const ow=Math.round(w*dpr),oh=Math.round(h*dpr);if(ov.width!==ow||ov.height!==oh){ov.width=ow;ov.height=oh}drawOv();
+  layoutRef(sc);ov.style.width=cv.style.width;ov.style.height=cv.style.height;ov.style.left=cv.style.left;ov.style.top=cv.style.top;const ow=Math.round(w*dpr),oh=Math.round(h*dpr);if(ov.width!==ow||ov.height!==oh){ov.width=ow;ov.height=oh}drawOv();
   $('zlab').textContent=Math.round(Z.z*100)+'%'}
 const ZSTEPS=[1,1.5,2,3,4,6,8];
 function zoomStep(d){const i=ZSTEPS.findIndex(s=>s>=Z.z-.01);let j=d>0?(ZSTEPS[i]>Z.z+.01?i:i+1):(ZSTEPS[i]<Z.z-.01?i:i-1);j=Math.max(0,Math.min(ZSTEPS.length-1,j));
@@ -357,16 +409,18 @@ const ro=new ResizeObserver(fit);ro.observe(stage);
 let penSeen=false,stroke=null,gesture=null;const touches=new Map();
 function pt(e){const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(W-1,Math.floor((e.clientX-r.left)/r.width*W))),Math.max(0,Math.min(H-1,Math.floor((e.clientY-r.top)/r.height*H)))]}
 function onCanvas(e){const r=cv.getBoundingClientRect();return e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8}
-function cancelStroke(){if(!stroke)return;const t=stroke.tool;stroke=null;if(t==='lasso'){drawOv();return}if(t==='drag')return;dropTop();dirty=true}
+function cancelStroke(){if(!stroke)return;const t=stroke.tool;stroke=null;if(t==='lasso'){drawOv();return}if(t==='drag'||t==='ref')return;dropTop();dirty=true}
 const press=e=>e.pointerType==='pen'?(e.pressure||.5):.7;
 const twoT=()=>{const[a,b]=[...touches.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.bar,.tl'))return;e.preventDefault();
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.bar,.tl,.pop,.side,.card2'))return;e.preventDefault();
+  if(e.pointerType!=='touch'||touches.size===0){if(anyPop()){closePops();return}}
   if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(touches.size===2){cancelStroke();const m=twoT(),r=cv.getBoundingClientRect(),sr=stage.getBoundingClientRect();
       gesture={t:performance.now(),moved:false,d0:m.d,m0:m,z0:Z.z,u:(m.x-r.left)/r.width,v:(m.y-r.top)/r.height,sr}}
     if(touches.size>=2||penSeen)return}
   if(PL.on){stopPlay();return}
-  if(P.open){$('badge').textContent='Сначала «Готово» или «Отмена» у фото';return}
+  if(R.move&&!$('gRef').hidden&&note.ref){stroke={id:e.pointerId,tool:'ref',sx:e.clientX,sy:e.clientY,cx0:note.ref.cx,cy0:note.ref.cy};try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(P.open){$('phOk').click();toast('Фото готово, рисуй');return}
   if(e.pointerType==='pen')penSeen=true;
   if(stroke||!onCanvas(e))return;
   const[x,y]=pt(e);try{stage.setPointerCapture(e.pointerId)}catch(_){}
@@ -375,7 +429,7 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('.bar,.tl'))return;
   if(S.tool==='lasso'||S.tool==='edit'){if(!S.float&&S.tool==='edit')floatAll();
     if(S.float){stroke={id:e.pointerId,tool:'drag',sx:x,sy:y,cx0:S.float.cx,cy0:S.float.cy};return}
     stroke={id:e.pointerId,tool:'lasso',pts:[[x,y]]};drawOv();return}
-  if(S.tool==='text'){if(!S.text.trim()){$('badge').textContent='Сначала напиши текст в панели';return}
+  if(S.tool==='text'){if(!S.text.trim()){openPop('popText');toast('Сначала напиши текст');return}
     pushUndo();stroke={id:e.pointerId,tool:'text',base:layers[S.layer].slice()};placeText(x,y);dirty=true;return}
   pushUndo();
   stroke={id:e.pointerId,tool:S.tool,x,y,sx:x,sy:y,t:e.timeStamp,speed:0,p:press(e),n:0,v:S.tool==='eraser'?0:S.slot,
@@ -388,6 +442,7 @@ stage.addEventListener('pointermove',e=>{
       if(gesture.moved){Z.z=Math.max(1,Math.min(8,gesture.z0*m.d/gesture.d0));const sr=gesture.sr,dpr=window.devicePixelRatio||1,w=W*Z.base*Z.z,h=H*Z.base*Z.z;
         const cx=sr.width/2,cy=TOP+(sr.height-TOP-BOT)/2;Z.ox=(m.x-sr.left-gesture.u*w)-(cx-w/2);Z.oy=(m.y-sr.top-gesture.v*h)-(cy-h/2);layout()}}}
   if(!stroke||stroke.id!==e.pointerId)return;
+  if(stroke.tool==='ref'){const k=W/cv.getBoundingClientRect().width;note.ref.cx=stroke.cx0+(e.clientX-stroke.sx)*k;note.ref.cy=stroke.cy0+(e.clientY-stroke.sy)*k;layoutRef();return}
   T=layers[S.layer];
   if(stroke.tool==='shape'){const[x,y]=pt(e);T.set(stroke.base);drawShape(stroke,stroke.sx,stroke.sy,x,y);dirty=true;return}
   if(stroke.tool==='text'){const[x,y]=pt(e);T.set(stroke.base);placeText(x,y);dirty=true;return}
@@ -404,9 +459,10 @@ function up(e){
   if(stroke&&stroke.id===e.pointerId){const st=stroke;stroke=null;
     if(st.tool==='lasso'){pushUndo();if(!selectLasso(st.pts))dropTop();drawOv();return}
     if(st.tool==='drag'){dirty=true;return}
+    if(st.tool==='ref'){save();return}
     changed()}}
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-document.addEventListener('touchmove',e=>{if(stage.contains(e.target)&&!e.target.closest('.strip'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(stage.contains(e.target)&&!e.target.closest('.strip,.pop,.card2,.side,.ctl'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('select,input,textarea'))return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
@@ -466,12 +522,48 @@ function drawOv(){og.clearRect(0,0,ov.width,ov.height);const k=ov.width/W;og.lin
   if(stroke&&stroke.tool==='lasso')path(stroke.pts.map(([x,y])=>[x+.5,y+.5]));
   if(S.float)path(fcorners(S.float))}
 
+/* ---------- reference image ---------- */
+const R={move:true};const refwrap=$('refwrap'),refimg=$('refimg');
+function layoutRef(sc){const r=note&&note.ref;if(!r||!r.vis){refwrap.hidden=true;dirty=true;syncRefUI();return}
+  refwrap.hidden=false;['left','top','width','height'].forEach(k=>refwrap.style[k]=cv.style[k]);
+  if(!sc)sc=parseFloat(cv.style.width)/W;if(refimg.dataset.src!==r.id){refimg.src=r.src;refimg.dataset.src=r.id}
+  const w=r.w*sc,h=w*r.ar;refimg.style.width=w+'px';refimg.style.height=h+'px';refimg.style.left=(r.cx*sc-w/2)+'px';refimg.style.top=(r.cy*sc-h/2)+'px';
+  refimg.style.transform='rotate('+r.a+'deg)';refimg.style.opacity=r.op;dirty=true;syncRefUI()}
+function syncRefUI(){const r=note&&note.ref;$('refEdit').hidden=!r;$('refRow').hidden=!r;$('rVis').textContent=r&&r.vis?'Скрыть':'Показать';$('refVis2').textContent=r&&r.vis?'Скрыть':'Показать';$('rMove').setAttribute('aria-pressed',R.move)}
+function openRef(){if(!note.ref)return;closePops();note.ref.vis=true;$('rOp').value=Math.round(note.ref.op*100);$('rK').value=Math.round(note.ref.w/note.ref.w0*100);$('rA').value=note.ref.a;$('gRef').hidden=false;layoutRef()}
+$('refAdd').onclick=()=>{closePops();$('rfile').click()};
+$('rfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const m=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*m);c.height=Math.round(im.naturalHeight*m);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);const ar=c.height/c.width,w=Math.max(W,H/ar);
+    note.ref={id:uid(),src:c.toDataURL('image/jpeg',.85),ar,w,w0:w,cx:W/2,cy:H/2,a:0,op:.45,vis:true};save();R.move=true;openRef();toast('Референс добавлен: тяни пальцем, чтобы подвинуть')};
+  im.src=url};
+$('refEdit').onclick=openRef;$('refEdit2').onclick=openRef;
+$('rOp').oninput=e=>{note.ref.op=+e.target.value/100;layoutRef();save()};
+$('rK').oninput=e=>{note.ref.w=note.ref.w0*e.target.value/100;layoutRef();save()};
+$('rA').oninput=e=>{note.ref.a=+e.target.value;layoutRef();save()};
+$('rMove').onclick=()=>{R.move=!R.move;syncRefUI()};
+const refVis=()=>{if(!note.ref)return;note.ref.vis=!note.ref.vis;layoutRef();save()};$('rVis').onclick=refVis;$('refVis2').onclick=refVis;
+$('rDel').onclick=()=>{note.ref=null;$('gRef').hidden=true;layoutRef();save();toast('Референс убран')};
+$('rOk').onclick=()=>{$('gRef').hidden=true};
+$('focusBtn').onclick=()=>{document.body.classList.toggle('focus');BOT=document.body.classList.contains('focus')?12:122;$('focusBtn').setAttribute('aria-pressed',BOT===12);fit()};
+
+/* ---------- popovers, toast ---------- */
+const anyPop=()=>[...document.querySelectorAll('.pop')].some(p=>p.id!=='ph'&&!p.hidden);
+function closePops(){document.querySelectorAll('.pop').forEach(p=>{if(p.id!=='ph')p.hidden=true});['actBtn','layBtn'].forEach(i=>$(i).setAttribute('aria-pressed','false'))}
+function openPop(id){closePops();$(id).hidden=false;if(id==='popAct')$('actBtn').setAttribute('aria-pressed','true');if(id==='popLay')$('layBtn').setAttribute('aria-pressed','true')}
+function togglePop(id){const was=!$(id).hidden;closePops();if(!was)openPop(id)}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+/* change canvas format of the open flipnote: centre crop */
+function setOrient(o){if((note.orient||'h')===o)return;const oW=W,oH=H,nW=o==='v'?240:320,nH=o==='v'?320:240,dx=(oW-nW)/2,dy=(oH-nH)/2;
+  for(const f of note.frames)f.L=f.L.map(L=>{const n=new Uint8Array(N);for(let y=0;y<nH;y++){const sy=y+dy;if(sy<0||sy>=oH)continue;for(let x=0;x<nW;x++){const sx=x+dx;if(sx>=0&&sx<oW)n[y*nW+x]=L[sy*oW+sx]}}return n});
+  note.orient=o;undoS.length=0;redoS.length=0;S.float=null;setDims(o);bind();buildStrip();syncAll();syncUR();changed();sel($('orient'),o==='h'?0:1)}
+const isEmpty=()=>note.frames.every(f=>f.L.every(L=>!L.some(v=>v)));
 /* ---------- UI ---------- */
 const sel=(box,i)=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
 const idx=(box,b)=>[...box.children].indexOf(b);
 const ink=()=>getComputedStyle(document.body).color;
 const tools=$('tools'),tips=$('tips'),shapes=$('shapes'),pats=$('pats'),sizes=$('sizes'),slots=$('slots'),pal=$('pal'),papers=$('papers'),lbox=$('layers');
-tools.innerHTML=TOOLS.map(t=>`<button>${t[1]}</button>`).join('');
+tools.innerHTML=TOOLS.map(t=>`<button aria-label="${t[1]}" title="${t[1]}">${ICON[t[0]]}</button>`).join('');
 tips.innerHTML=TIPS.map(t=>`<button>${t[1]}</button>`).join('');
 shapes.innerHTML=SHAPES.map(t=>`<button>${t[1]}</button>`).join('');
 pats.innerHTML=PATS.map((_,i)=>`<button class="pat" aria-label="Узор: ${PATN[i]}"><canvas width="36" height="36"></canvas></button>`).join('');
@@ -487,10 +579,10 @@ function drawThumbs(){const[tw,th]=tsz([80,60]);thumbs.forEach((c,l)=>{const L=l
 function drawPats(){const c=PALHEX[LC[S.layer][S.slot-1]],col=c==='#ffffff'?'#999':c;
   [...pats.children].forEach((b,i)=>{const g=b.firstChild.getContext('2d');g.clearRect(0,0,36,36);g.fillStyle=col;for(let y=0;y<12;y++)for(let x=0;x<12;x++)if(PF[i](x,y))g.fillRect(x*3,y*3,3,3)})}
 function drawSizes(){const arr=SIZES[S.tool]||SIZES.pencil,sq=S.tool==='pencil'&&(S.tip==='square'||S.tip==='squareP');
-  [...sizes.children].forEach((b,i)=>{const g=b.firstChild.getContext('2d');g.clearRect(0,0,36,36);g.fillStyle=ink();const d=arr[i],o=sq?sqOff(d):offsets(d),k=d>12?1:d>8?2:3;
+  [...sizes.children].forEach((b,i)=>{const g=b.firstChild.getContext('2d');g.clearRect(0,0,36,36);g.fillStyle='#151515';const d=arr[i],o=sq?sqOff(d):offsets(d),k=d>12?1:d>8?2:3;
     for(let j=0;j<o.length;j+=2)g.fillRect(18+o[j]*k-1,18+o[j+1]*k-1,k,k)})}
 function syncTool(){const t=S.tool;sel(tools,TOOLS.findIndex(x=>x[0]===t));
-  $('gTips').hidden=t!=='pencil';$('gShapes').hidden=t!=='shape';$('gPats').hidden=!(t==='brush'||t==='fill');$('gSizes').hidden=['fill','text','lasso','edit'].includes(t);$('gText').hidden=t!=='text';$('gLasso').hidden=t!=='lasso';$('gFloat').hidden=!S.float;$('paste').disabled=!S.clip;
+  $('gTips').hidden=t!=='pencil';$('gShapes').hidden=t!=='shape';$('gPats').hidden=!(t==='brush'||t==='fill');$('gSizes').hidden=['fill','text','lasso','edit'].includes(t);$('gText').hidden=t!=='text';$('gLasso').hidden=t!=='lasso'||!!S.float;$('gFloat').hidden=!S.float;$('paste').disabled=!S.clip;
   sel(tips,TIPS.findIndex(x=>x[0]===S.tip));sel(shapes,SHAPES.findIndex(x=>x[0]===S.shape));
   [...pats.children][0].hidden=t==='brush';
   $('patTitle').textContent=t==='fill'?'Заливка: сплошная или узором':'Узор кисти';
@@ -506,17 +598,21 @@ function syncColors(){const lc=LC[S.layer];
   lbox.querySelectorAll('.dots').forEach((d,l)=>[...d.children].forEach((i,k)=>i.style.background=PALHEX[LC[l][k]]));
   drawPats();syncQ()}
 function syncQ(){const q=$('qslots');q.innerHTML=[1,2].map(n=>`<button class="q" aria-label="Цвет ${n}" aria-pressed="${S.slot===n}"><i style="background:${PALHEX[LC[S.layer][n-1]]}"></i></button>`).join('')}
-function syncLayers(){lbox.querySelectorAll('.pick').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.layer));lbox.querySelectorAll('.eye').forEach((b,i)=>b.setAttribute('aria-pressed',S.vis[i]));$('badge').textContent='Слой '+(S.layer+1)}
+function syncLayers(){lbox.querySelectorAll('.pick').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.layer));lbox.querySelectorAll('.eye').forEach((b,i)=>b.setAttribute('aria-pressed',S.vis[i]));$('badge').textContent=S.layer+1}
 function syncBlue(){PALHEX[5]=BLUES[S.blue];setPal();[...$('blue').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.blue))}
 function syncAll(){syncBlue();syncTool();syncColors();syncLayers();dirty=true}
 
 const on=(box,f)=>box.onclick=e=>{const b=e.target.closest('button');if(b&&box.contains(b))f(b)};
-on(tools,b=>{commitFloat();S.tool=TOOLS[idx(tools,b)][0];syncTool();if(S.tool==='edit')floatAll()});
+on(tools,b=>{const t=TOOLS[idx(tools,b)][0];if(t===S.tool){if(POP[t])togglePop(POP[t]);return}
+  commitFloat();closePops();S.tool=t;syncTool();if(t==='edit')floatAll();if(t==='text'){openPop('popText');setTimeout(()=>$('txt').focus(),50)}
+  else toast(TOOLS[idx(tools,b)][1]+(POP[t]?' · нажми ещё раз для настроек':''))});
 on(tips,b=>{S.tip=TIPS[idx(tips,b)][0];syncTool()});
 on(shapes,b=>{S.shape=SHAPES[idx(shapes,b)][0];syncTool()});
 on(pats,b=>{const i=idx(pats,b);if(S.tool==='fill')S.fpat=i;else S.pat=i;syncTool()});
 on(sizes,b=>{if(SIZES[S.tool]){S.sz[S.tool]=idx(sizes,b);syncTool()}});
-on($('qslots'),b=>{S.slot=idx($('qslots'),b)+1;syncColors();if(S.tool==='eraser'){S.tool='pencil';syncTool()}});
+on($('qslots'),b=>{const n=idx($('qslots'),b)+1;if(n===S.slot){togglePop('popCol');return}S.slot=n;syncColors();if(S.tool==='eraser'){S.tool='pencil';syncTool()}});
+$('galBtn').onclick=()=>{closePops();showGal()};$('actBtn').onclick=()=>togglePop('popAct');$('layBtn').onclick=()=>togglePop('popLay');
+on($('orient'),b=>{setOrient(b.dataset.o);closePops()});
 on(slots,b=>{S.slot=idx(slots,b)+1;syncColors();if(S.tool==='eraser'){S.tool='pencil';syncTool()}});
 on(pal,b=>{const c=idx(pal,b);if(LC[S.layer][S.slot-1]===c)return;pushUndo();LC[S.layer][S.slot-1]=c;syncColors();changed()});
 on(papers,b=>{pushUndo();S.paper=cur().paper=idx(papers,b);syncColors();changed()});
@@ -552,6 +648,16 @@ $('png').onclick=()=>{const c=document.createElement('canvas');c.width=W*4;c.hei
   const t=document.createElement('canvas');t.width=W;t.height=H;const tg=t.getContext('2d'),id=tg.createImageData(W,H);drawFrame(cur(),id.data,null,S.vis);tg.putImageData(id,0,0);
   g.drawImage(t,0,0,W*4,H*4);const url=c.toDataURL('image/png'),bs=atob(url.split(',')[1]),u=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);
   shareFile(u,'flipnote-'+Date.now()+'.png','image/png',url)};
+$('expP').onclick=()=>{commitFloat();const enc=a=>{let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+  const j=JSON.stringify({flipblok:1,orient:note.orient||'h',speed:note.speed,blue:S.blue,frames:note.frames.map(f=>({LC:f.LC,paper:f.paper,L:f.L.map(enc)}))});
+  const u=new TextEncoder().encode(j),d=new Date(),name='flipnote-'+d.toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';
+  try{const f=new File([u],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/json'}));a.download=name;a.click()};
+$('impP').onclick=()=>{closePops();$('pfile').click()};
+$('pfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j.flipblok)throw 0;const dec=s=>{const b=atob(s),a=new Uint8Array(N);for(let i=0;i<N&&i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+    await saveNow();const n=newNote(j.orient);n.speed=j.speed??6;n.blue=j.blue;n.frames=j.frames.map(fr=>({LC:fr.LC,paper:fr.paper,L:fr.L.map(dec)}));openNote(n);await saveNow();toast('Флипнот открыт')}
+  catch(err){toast('Это не файл флипнота')}};
 $('gifb').onclick=()=>{stopPlay();const bytes=gif(note.frames,2,Math.max(2,Math.round(100/SPEEDS[note.speed])));
   let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
   shareFile(bytes,'flipnote-'+Date.now()+'.gif','image/gif','data:image/gif;base64,'+btoa(s))};
@@ -600,7 +706,7 @@ $('fclip').onclick=()=>{if(S.float){S.clip={src:S.float.src.slice(),sw:S.float.s
 $('fdel').onclick=()=>{if(S.float){layers[S.float.l].set(S.float.base);S.float=null;drawOv();syncTool();changed()}};
 $('fok').onclick=commitFloat;
 $('paste').onclick=()=>{if(!S.clip)return;commitFloat();pushUndo();const c=S.clip;makeFloat(c.src.slice(),c.sw,c.sh,W/2,H/2,layers[S.layer].slice())};$('gClose').onclick=()=>gal.classList.remove('on');$('myNotes').onclick=showGal;
-$('gallery').onclick=()=>$('file').click();
+$('gallery').onclick=()=>{closePops();$('file').click()};
 
 
 /* ---------- photo: brightness, resolution, line drawing, colouring ---------- */
@@ -609,7 +715,7 @@ const P={lum:null,edge:null,m:1,res:1,open:false};
 const ph=$('ph'),phMode=$('phMode'),phC1=$('phC1'),phC2=$('phC2'),phRes=$('phRes');
 phC1.innerHTML=PALN.map(n=>`<button class="sw" aria-label="Тени: ${n}"></button>`).join('');
 phC2.innerHTML=PALN.map(n=>`<button class="sw" aria-label="Полутона: ${n}"></button>`).join('');
-function phSync(){sel(phMode,P.m-1);sel(phRes,P.res-1);$('phC2wrap').hidden=P.m!==2;
+function phSync(){sel(phMode,P.m-1);sel($('phOrient'),(note.orient||'h')==='h'?0:1);sel(phRes,P.res-1);$('phC2wrap').hidden=P.m!==2;
   [...phC1.children].forEach((b,i)=>{b.style.background=PALHEX[i];b.setAttribute('aria-pressed',LC[2][0]===i)});
   [...phC2.children].forEach((b,i)=>{b.style.background=PALHEX[i];b.setAttribute('aria-pressed',LC[2][1]===i)})}
 function phApply(){if(!P.lum)return;const L=layers[2],b=+$('phB').value/100,k=+$('phK').value/100,r=P.res;
@@ -635,9 +741,10 @@ function process(src,sw,sh,mirror,live){
   P.lum=lum;P.edge=edge}
 function phOpen(live){if(!P.open){pushUndo();P.open=true}S.vis[2]=true;syncLayers();ph.hidden=false;
   $('phShot').hidden=$('phFlip').hidden=!live;$('phHead').textContent=live?'Наведи камеру: так фото ляжет на слой 3. Жми «Снять»':'Фото ложится на слой 3 его двумя цветами. Рисуй поверх на слоях 1–2';
-  ph.scrollIntoView({block:'nearest'});phSync()}
+  closePops();phSync()}
 function phLoad(file){stopCam();const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{process(im,im.naturalWidth,im.naturalHeight,false,false);URL.revokeObjectURL(url);phOpen(false);phApply()};
+  im.onload=()=>{P.src={el:im,w:im.naturalWidth,h:im.naturalHeight};if(!P.open&&isEmpty())setOrient(im.naturalHeight>im.naturalWidth?'v':'h');
+    process(im,im.naturalWidth,im.naturalHeight,false,false);phOpen(false);phApply()};
   im.src=url}
 /* live viewfinder */
 const vid=$('vid');let stream=null,camRAF=0,camT=0;P.facing='environment';
@@ -648,23 +755,25 @@ async function startCam(){stopCam();
   const tick=t=>{camRAF=requestAnimationFrame(tick);if(t-camT<66||!vid.videoWidth)return;camT=t;
     process(vid,vid.videoWidth,vid.videoHeight,P.facing==='user',true);phApply()};
   camRAF=requestAnimationFrame(tick)}
-$('photo').onclick=async()=>{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{await startCam();return}catch(e){stopCam()}}$('file').click()};
+$('photo').onclick=async()=>{closePops();if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{await startCam();return}catch(e){stopCam()}}$('file').click()};
 $('phShot').onclick=()=>{stopCam();$('phShot').hidden=$('phFlip').hidden=true;$('phHead').textContent='Снято. Подкрути режим и цвета, потом «Готово»'};
 $('phFlip').onclick=async()=>{P.facing=P.facing==='user'?'environment':'user';try{await startCam()}catch(e){}};
 $('phGal').onclick=()=>$('file').click();
 
 $('file').onchange=e=>{const f=e.target.files[0];if(f)phLoad(f);e.target.value=''};
+on($('phOrient'),b=>{let o=b.dataset.o;if(o==='auto'){const s=P.src||(vid.videoWidth?{w:vid.videoWidth,h:vid.videoHeight}:null);o=s&&s.h>s.w?'v':'h'}
+  if(o===(note.orient||'h'))return;dropTop();setOrient(o);pushUndo();if(P.src&&!stream)process(P.src.el,P.src.w,P.src.h,false,false);phApply();phSync()});
 on(phMode,b=>{P.m=+b.dataset.m;phSync();phApply()});
 on(phRes,b=>{P.res=idx(phRes,b)+1;phSync();phApply()});
 on(phC1,b=>{LC[2][0]=idx(phC1,b);phSync();phApply()});
 on(phC2,b=>{LC[2][1]=idx(phC2,b);phSync();phApply()});
 $('phB').oninput=phApply;$('phK').oninput=phApply;
-$('phCancel').onclick=()=>{stopCam();P.open=false;ph.hidden=true;dropTop();dirty=true};
-$('phOk').onclick=()=>{stopCam();P.open=false;ph.hidden=true;S.layer=0;syncLayers();syncColors();changed()};
+$('phCancel').onclick=()=>{stopCam();P.src=null;P.open=false;ph.hidden=true;dropTop();dirty=true};
+$('phOk').onclick=()=>{stopCam();P.src=null;P.open=false;ph.hidden=true;S.layer=0;syncLayers();syncColors();changed()};
 
 const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',drawSizes);
 const tmo=new MutationObserver(()=>setTimeout(drawSizes,0));tmo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-(async()=>{db=await idb();let n=null;
+(async()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}db=await idb();let n=null;
   try{const id=localStorage.getItem('flip-last');if(id)n=await getNote(id)}catch(e){}
   if(!n){const all=(await allNotes())||[];all.sort((a,b)=>b.updated-a.updated);n=all[0]||await migrateOld()}
   openNote(n||newNote());saveNow()})();
